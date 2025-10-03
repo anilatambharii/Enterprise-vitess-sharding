@@ -1,0 +1,6 @@
+vitess/mysql_data/*.sock
+vitess/mysql_data/*.cnf
+vitess/mysql_data/*.index
+vitess/mysql_data/ib_buffer_pool
+vitess/mysql_data/ib_logfile*
+vitess/mysql_data/ibdata1   
