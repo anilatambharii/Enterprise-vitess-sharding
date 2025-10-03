@@ -1,0 +1,55 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: genomics
+      MYSQL_USER: vtuser
+      MYSQL_PASSWORD: vtpassword
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.9
+    ports:
+      - "2379:2379"
+    environment:
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd:2379
+
+  vtctld:
+    image: vitess/vtctld:v13.0.0
+    ports:
+      - "15000:15000"
+    depends_on:
+      - etcd
+    environment:
+      TOPOLOGY_FLAGS: "--topo_implementation=etcd2 --topo_global_server_address=etcd:2379 --topo_global_root=/vitess/global"
+
+  vttablet:
+    image: vitess/vttablet:v13.0.0
+    depends_on:
+      - vtctld
+      - mysql
+    ports:
+      - "15306:15306"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: vtuser
+      DB_PASS: vtpassword
+
+  vtgate:
+    image: vitess/vtgate:v13.0.0
+    depends_on:
+      - vtctld
+      - vttablet
+    ports:
+      - "15001:15001" # SQL query port for host
+      - "3307:3306"   # vtgate MySQL port for host
+    environment:
+      TOPOLOGY_FLAGS: "--topo_implementation=etcd2 --topo_global_server_address=etcd:2379 --topo_global_root=/vitess/global"
+  

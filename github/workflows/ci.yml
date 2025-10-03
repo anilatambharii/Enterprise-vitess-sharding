@@ -1,0 +1,28 @@
+# Cloud CI: Swap to integration/staging endpoints and credentials.
+
+name: Continuous Integration
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+      - name: Install dependencies
+        run: pip install mysql-connector-python requests
+      - name: Lint scripts
+        run: flake8 aws_stepfunctions/ vitess/ migration/
+      - name: Test migration (local config)
+        env:
+          VITESS_SQL_HOST: localhost
+          VITESS_SQL_PORT: 3307
+        run: python migration/migrate_existing_data.py

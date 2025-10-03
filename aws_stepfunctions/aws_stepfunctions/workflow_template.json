@@ -1,0 +1,15 @@
+{
+  "Comment": "Local/Cloud Clinical Variant Workflow",
+  "StartAt": "ProcessVariants",
+  "States": {
+    "ProcessVariants": {
+      "Type": "Task",
+      "Resource": "local:aws_stepfunctions/stepfunction_variant_ingest.py",
+      "ResultPath": "$.result",
+      "End": true
+    }
+  },
+  "_comment": "When using in AWS Step Functions, swap Resource to Lambda ARN as in cloud.",
+  "name": "Anil's Local/Cloud Clinical Variant Workflow",
+  "enabled": true
+}

@@ -79,3 +79,24 @@ This repository provides a fully open-source, end-to-end demo for running scalab
 *Join the open-source adoption journey—scale your workloads anywhere, and share your enterprise innovation using Vitess!*
 
 
+# AmbryGenetics Vitess Sharding Demo
+
+## Local & Cloud Setup
+
+Deploy Vitess and MySQL services locally (Docker Compose). For cloud, set environment variables for DB endpoints, Vitess ports, etc.
+
+### Quick Start (Local)
+1. `docker-compose -f vitess/docker-compose-vitess.yaml up`
+2. Run migration: `python migration/migrate_existing_data.py`
+3. Ingest new records: `python aws_stepfunctions/stepfunction_variant_ingest.py`
+4. Health check: `python vitess/health_monitor.py`
+
+### Cloud Prep
+- Set environment variables for RDS/Cloud SQL/Managed Vitess endpoints.
+- Use container orchestration (ECS, GKE, AKS), adjust docker-compose as needed.
+
+## Structure
+- `aws_stepfunctions`: Step Functions simulation via Python.
+- `vitess`: Cluster setup, admin, health, migration logic.
+- `migration`: Data move scripts (legacy → Vitess shards).
+- `docs`: Architecture, usage, community guidelines.
